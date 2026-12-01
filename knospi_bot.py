@@ -656,8 +656,9 @@ def _is_today(entry, now):
 
 
 def automated_posts_today(state, now):
-    """Wie viele automatische Sensor-Posts (alles außer Pool-Posts) heute schon raus sind."""
-    return [e for e in state.get("post_log") or [] if e.get("kind") != "pool" and _is_today(e, now)]
+    """Wie viele automatische Sensor-Posts (alles außer Pool- und Danke-Posts) heute schon raus sind."""
+    return [e for e in state.get("post_log") or []
+            if e.get("kind") not in ("pool", "improve") and _is_today(e, now)]
 
 
 def pool_posts_today(state, now):
@@ -1769,7 +1770,14 @@ def main():
     elif approved:
         print("Pool-Beitrag wartet (Ruhezeit oder heute schon ein Pool-Post).")
 
-    # 4) Genau ein automatischer Sensor-Post pro Lauf, wenn Ruhezeit und Tageslimit es erlauben
+    # 4a) "Danke"-Posts (es geht Knospi wieder besser) sind eine Ausnahme vom Tageslimit:
+    #     sie dürfen zusätzlich zu anderen Posts am selben Tag kommen, nur nicht in der Ruhezeit.
+    improve_plans = [p for p in plans if p["kind"] == "improve"]
+    if improve_plans and not in_quiet_hours(now):
+        state = execute_sensor_plan(improve_plans[0], state, reading, states, now, dry_run)
+        posted = True
+        plans = []
+    # 4b) Sonst genau ein automatischer Sensor-Post pro Lauf, wenn Ruhezeit und Tageslimit es erlauben
     if not posted and plans:
         allowed, why = automated_post_allowed(state, now)
         if allowed:
