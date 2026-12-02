@@ -82,6 +82,12 @@
       "kind": "improve",
       "key": "temp",
       "state": "ok"
+    },
+    {
+      "ts": "2026-12-02T10:01:02.711863+01:00",
+      "kind": "pool",
+      "key": null,
+      "id": "20261202-wg-einzug-siggi"
     }
   ],
   "pool": {
