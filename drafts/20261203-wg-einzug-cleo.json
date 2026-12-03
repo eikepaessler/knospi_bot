@@ -1,7 +1,7 @@
 {
   "id": "20261203-wg-einzug-cleo",
   "entry_id": "wg-einzug-cleo",
-  "status": "approved",
+  "status": "published",
   "approved_at": "2026-12-03T10:01:05.548975+01:00",
   "created_at": "2026-12-03T10:01:05.548975+01:00",
   "format": "wg_comic",
@@ -12,5 +12,5 @@
   "reason": "Donnerstag-Slot · Säule Entertainment (zuletzt 86%, Wunsch 35%) · Format WG-Comic · in den letzten 120 Tagen nicht verwendet",
   "used_cta": false,
   "issue_number": null,
-  "published_at": null
+  "published_at": "2026-12-03T10:01:05.548975+01:00"
 }
