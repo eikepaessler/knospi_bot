@@ -146,8 +146,15 @@
         "format": "wg_comic",
         "ts": "2026-12-02T10:01:02.711863+01:00",
         "cta": false
+      },
+      {
+        "id": "wg-einzug-cleo",
+        "pillar": "entertainment",
+        "format": "wg_comic",
+        "ts": "2026-12-03T10:01:05.548975+01:00",
+        "cta": false
       }
     ],
-    "since_cta": 4
+    "since_cta": 5
   }
 }
