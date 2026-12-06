@@ -100,6 +100,12 @@
       "kind": "pool",
       "key": null,
       "id": "20261203-wg-einzug-cleo"
+    },
+    {
+      "ts": "2026-12-06T10:00:56.622587+01:00",
+      "kind": "pool",
+      "key": null,
+      "id": "20261206-wg-intro"
     }
   ],
   "pool": {
