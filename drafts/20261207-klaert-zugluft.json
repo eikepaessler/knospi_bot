@@ -1,7 +1,7 @@
 {
   "id": "20261207-klaert-zugluft",
   "entry_id": "klaert-zugluft",
-  "status": "approved",
+  "status": "published",
   "approved_at": "2026-12-07T10:00:53.932259+01:00",
   "created_at": "2026-12-07T10:00:53.932259+01:00",
   "format": "knospi_klaert_das",
@@ -12,5 +12,5 @@
   "reason": "Montag-Slot · Säule Pflanzenwissen (zuletzt 0%, Wunsch 25%) · Format Knospi klärt das · passt zur Jahreszeit · anderes Format als der Post davor · in den letzten 120 Tagen nicht verwendet",
   "used_cta": false,
   "issue_number": null,
-  "published_at": null
+  "published_at": "2026-12-07T10:00:53.932259+01:00"
 }

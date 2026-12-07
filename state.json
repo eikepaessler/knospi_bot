@@ -106,6 +106,12 @@
       "kind": "pool",
       "key": null,
       "id": "20261206-wg-intro"
+    },
+    {
+      "ts": "2026-12-07T10:00:53.932259+01:00",
+      "kind": "pool",
+      "key": null,
+      "id": "20261207-klaert-zugluft"
     }
   ],
   "pool": {
