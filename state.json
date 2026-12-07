@@ -172,8 +172,15 @@
         "format": "wg_meeting",
         "ts": "2026-12-06T10:00:56.622587+01:00",
         "cta": true
+      },
+      {
+        "id": "klaert-zugluft",
+        "pillar": "wissen",
+        "format": "knospi_klaert_das",
+        "ts": "2026-12-07T10:00:53.932259+01:00",
+        "cta": false
       }
     ],
-    "since_cta": 0
+    "since_cta": 1
   }
 }
