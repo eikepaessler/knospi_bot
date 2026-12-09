@@ -197,8 +197,15 @@
         "format": "knospi_klaert_das",
         "ts": "2026-12-07T10:00:53.932259+01:00",
         "cta": false
+      },
+      {
+        "id": "mythos-giessen",
+        "pillar": "wissen",
+        "format": "mythos",
+        "ts": "2026-12-09T10:00:57.474448+01:00",
+        "cta": false
       }
     ],
-    "since_cta": 1
+    "since_cta": 2
   }
 }
