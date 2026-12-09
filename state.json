@@ -124,6 +124,12 @@
       "kind": "improve",
       "key": "temp",
       "state": "ok"
+    },
+    {
+      "ts": "2026-12-09T10:00:57.474448+01:00",
+      "kind": "pool",
+      "key": null,
+      "id": "20261209-mythos-giessen"
     }
   ],
   "pool": {
