@@ -222,8 +222,15 @@
         "format": "mythos",
         "ts": "2026-12-09T10:00:57.474448+01:00",
         "cta": false
+      },
+      {
+        "id": "app-geschenk",
+        "pillar": "app",
+        "format": "geschenk",
+        "ts": "2026-12-10T10:00:57.870823+01:00",
+        "cta": true
       }
     ],
-    "since_cta": 2
+    "since_cta": 0
   }
 }
