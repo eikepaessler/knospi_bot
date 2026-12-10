@@ -142,6 +142,12 @@
       "kind": "daily",
       "key": "soil",
       "state": "low"
+    },
+    {
+      "ts": "2026-12-10T10:00:57.870823+01:00",
+      "kind": "pool",
+      "key": null,
+      "id": "20261210-app-geschenk"
     }
   ],
   "pool": {
