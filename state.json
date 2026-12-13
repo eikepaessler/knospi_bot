@@ -160,6 +160,12 @@
       "kind": "improve",
       "key": "soil",
       "state": "ok"
+    },
+    {
+      "ts": "2026-12-13T10:00:54.644578+01:00",
+      "kind": "pool",
+      "key": null,
+      "id": "20261213-wg-knospi-bescheid"
     }
   ],
   "pool": {
