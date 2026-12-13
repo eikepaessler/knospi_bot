@@ -247,8 +247,15 @@
         "format": "geschenk",
         "ts": "2026-12-10T10:00:57.870823+01:00",
         "cta": true
+      },
+      {
+        "id": "wg-knospi-bescheid",
+        "pillar": "app",
+        "format": "behind_the_scenes",
+        "ts": "2026-12-13T10:00:54.644578+01:00",
+        "cta": false
       }
     ],
-    "since_cta": 0
+    "since_cta": 1
   }
 }
