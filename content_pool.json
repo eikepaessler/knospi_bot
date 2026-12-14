@@ -210,6 +210,20 @@
       "hashtags": [
         "#giessen",
         "#pflanzentipps"
+      ],
+      "steps": [
+        {
+          "title": "Finger testen",
+          "text": "Zwei Zentimeter tief in die Erde."
+        },
+        {
+          "title": "Trocken?",
+          "text": "Dann darf gegossen werden."
+        },
+        {
+          "title": "Noch feucht?",
+          "text": "Einen Tag warten, dann prüfen."
+        }
       ]
     },
     {
@@ -222,6 +236,20 @@
       "hashtags": [
         "#staunaesse",
         "#pflanzentipps"
+      ],
+      "steps": [
+        {
+          "title": "Nach dem Gießen",
+          "text": "Übertopf nach 30 Minuten leeren."
+        },
+        {
+          "title": "Erde bleibt nass?",
+          "text": "Gießen pausieren."
+        },
+        {
+          "title": "Wurzeln faulen?",
+          "text": "Umtopfen, Abzugsloch nutzen."
+        }
       ]
     },
     {
@@ -234,6 +262,20 @@
       "hashtags": [
         "#licht",
         "#pflanzentipps"
+      ],
+      "steps": [
+        {
+          "title": "Hell, nicht prall",
+          "text": "Direkte Mittagssonne verbrennt Blätter."
+        },
+        {
+          "title": "Platz am Fenster",
+          "text": "Etwas Abstand oder dünner Vorhang."
+        },
+        {
+          "title": "Handtest",
+          "text": "Weicher Schatten? Dann passt es."
+        }
       ]
     },
     {
@@ -286,6 +328,20 @@
       "hashtags": [
         "#umtopfen",
         "#pflanzentipps"
+      ],
+      "steps": [
+        {
+          "title": "Wurzeln im Loch",
+          "text": "Der Topf ist zu klein."
+        },
+        {
+          "title": "Bester Zeitpunkt",
+          "text": "Im Frühjahr umziehen."
+        },
+        {
+          "title": "Neuer Topf",
+          "text": "Nur 2 bis 3 cm größer."
+        }
       ]
     },
     {
@@ -375,6 +431,20 @@
       ],
       "seasons": [
         "winter"
+      ],
+      "steps": [
+        {
+          "title": "Weniger gießen",
+          "text": "Erst die Fingerprobe machen."
+        },
+        {
+          "title": "Nicht düngen",
+          "text": "Bis zum Frühjahr Pause."
+        },
+        {
+          "title": "Hell stellen",
+          "text": "Die Tage sind kurz."
+        }
       ]
     },
     {
@@ -415,7 +485,21 @@
         "#fragknospi",
         "#gelbeblaetter"
       ],
-      "cta": "Wo steht deine Pflanze und wie oft gießt du?"
+      "cta": "Wo steht deine Pflanze und wie oft gießt du?",
+      "steps": [
+        {
+          "title": "Erde prüfen",
+          "text": "Dauernd nass? Gießen pausieren."
+        },
+        {
+          "title": "Licht checken",
+          "text": "Hell, aber keine pralle Sonne."
+        },
+        {
+          "title": "Altes Blatt?",
+          "text": "Darf einfach ab. Ganz normal."
+        }
+      ]
     },
     {
       "id": "community-namen",
