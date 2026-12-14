@@ -166,6 +166,12 @@
       "kind": "pool",
       "key": null,
       "id": "20261213-wg-knospi-bescheid"
+    },
+    {
+      "ts": "2026-12-14T10:00:55.555441+01:00",
+      "kind": "pool",
+      "key": null,
+      "id": "20261214-mythos-sonne"
     }
   ],
   "pool": {

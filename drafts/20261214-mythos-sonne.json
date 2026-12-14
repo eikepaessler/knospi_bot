@@ -1,7 +1,7 @@
 {
   "id": "20261214-mythos-sonne",
   "entry_id": "mythos-sonne",
-  "status": "approved",
+  "status": "published",
   "approved_at": "2026-12-14T10:00:55.555441+01:00",
   "created_at": "2026-12-14T10:00:55.555441+01:00",
   "format": "mythos",
@@ -12,5 +12,5 @@
   "reason": "Montag-Slot · Säule Pflanzenwissen (zuletzt 17%, Wunsch 25%) · Format Mythos der Woche · anderes Format als der Post davor · in den letzten 120 Tagen nicht verwendet",
   "used_cta": false,
   "issue_number": null,
-  "published_at": null
+  "published_at": "2026-12-14T10:00:55.555441+01:00"
 }
