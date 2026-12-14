@@ -260,8 +260,15 @@
         "format": "behind_the_scenes",
         "ts": "2026-12-13T10:00:54.644578+01:00",
         "cta": false
+      },
+      {
+        "id": "mythos-sonne",
+        "pillar": "wissen",
+        "format": "mythos",
+        "ts": "2026-12-14T10:00:55.555441+01:00",
+        "cta": false
       }
     ],
-    "since_cta": 1
+    "since_cta": 2
   }
 }
