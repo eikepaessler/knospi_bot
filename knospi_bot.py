@@ -32,7 +32,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import requests
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageDraw, ImageFont
 
 # ---------------------------------------------------------------------------
 # Konfiguration
@@ -737,11 +737,36 @@ def record_post(state, now, kind, key=None, st=None, extra=None):
 # Bild-Generierung: fertige Artefakt-Kachel + individueller Text in der Sprechblase
 # ---------------------------------------------------------------------------
 
+_FONTS_CHECKED = False
+
+
+def _ensure_fonts():
+    """Holt die Schrift Poppins (freie OFL-Lizenz) einmalig von GitHub, falls sie nicht im Repo liegt."""
+    global _FONTS_CHECKED
+    if _FONTS_CHECKED:
+        return
+    _FONTS_CHECKED = True
+    for name in ("Poppins-Bold.ttf", "Poppins-Medium.ttf"):
+        target = FONT_DIR / name
+        if target.exists():
+            continue
+        try:
+            r = requests.get(f"https://raw.githubusercontent.com/google/fonts/main/ofl/poppins/{name}", timeout=30)
+            r.raise_for_status()
+            FONT_DIR.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(r.content)
+            print(f"Schrift {name} geladen.")
+        except Exception as exc:
+            print(f"Schrift {name} konnte nicht geladen werden ({exc}) - Ersatzschrift wird benutzt.")
+
+
 def load_font(size, bold=True):
     """Versucht eine passende Schrift zu laden, fällt sonst auf Standard zurück.
     Lege eine eigene .ttf (z.B. Baloo 2 oder Nunito) unter assets/fonts/ ab,
     damit der Text exakt zur Beschriftung der Vorlagen passt."""
+    _ensure_fonts()
     candidates = [
+        FONT_DIR / ("Poppins-Bold.ttf" if bold else "Poppins-Medium.ttf"),
         FONT_DIR / ("Baloo2-Bold.ttf" if bold else "Baloo2-Medium.ttf"),
         FONT_DIR / ("Nunito-Bold.ttf" if bold else "Nunito-SemiBold.ttf"),
         Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
@@ -788,167 +813,210 @@ def _fit_text(draw, text, box, start_size=52, min_size=26, line_gap=1.28):
     return font, lines, line_h  # kleinste Größe, auch wenn's knapp wird
 
 
-def render_story(reading, states, body_text):
-    mood = states["mood"]
-    template_path = MOOD_TEMPLATE.get(mood, MOOD_TEMPLATE["happy"])
-    img = Image.open(template_path).convert("RGB")
-    draw = ImageDraw.Draw(img)
-
-    font, lines, line_h = _fit_text(draw, body_text, BUBBLE_BOX)
-
-    x0, y0, x1, y1 = BUBBLE_BOX
-    total_h = line_h * len(lines)
-    y = y0 + ((y1 - y0) - total_h) // 2
-    cx = (x0 + x1) // 2
-
-    for line in lines:
-        bbox = draw.textbbox((0, 0), line, font=font)
-        w = bbox[2] - bbox[0]
-        draw.text((cx - w // 2, y), line, font=font, fill=INK)
-        y += line_h
-
-    OUTPUT_DIR.mkdir(exist_ok=True)
-    filename = f"story_{mood}_{int(time.time() * 1000)}.png"
-    out_path = OUTPUT_DIR / filename
-    img.save(out_path, "PNG")
-    return out_path
-
-
 # ---------------------------------------------------------------------------
-# Bilder für Pool-Posts: Knospi-Kachel mit eigenem Bildtext und Format-Label,
-# bzw. Pflanzen-WG-Szene aus den festen Figuren-Assets (assets/characters/...)
+# Bilder im Knospi-Stil (Lime / Dunkelgrün / Off-White, Chips, Kreise, Wortmarke)
+# Pool-Posts, WG-Szenen und Sensor-Stories teilen sich dieselben Bausteine.
 # ---------------------------------------------------------------------------
 
-CREAM = (255, 253, 247)
-LIME = (223, 244, 143)
-PILL_DOT = (160, 222, 100)
-GRAY_TEXT = (96, 108, 88)
+LIME = (226, 243, 142)
+LIME_DEEP = (213, 236, 120)
+DARK = (28, 36, 25)
+DARK_CIRCLE = (44, 56, 41)
+OFF = (246, 246, 239)
+CREAM = (255, 255, 252)
+GRAY_TEXT = (90, 98, 86)
+IMG_W, IMG_H = 1080, 1350
+FOOTER_TOP = 1220
+
+# Knospi-Gesicht je Stimmung (Dateien png/knospi/knospi-<gesicht>.png)
+MOOD_FACE = {"happy": "froh", "thirsty": "durstig", "soggy": "traurig",
+             "dark": "schlaeft", "cold": "genervt", "air": "skeptisch"}
+MOOD_LABEL = {"happy": "Rundum wohl", "thirsty": "Durstig", "soggy": "Nasse Füße",
+              "dark": "Zu dunkel", "cold": "Fröstelt", "air": "Trockene Luft"}
 
 
-def _pill_geometry(draw, label, right=1016, top=1203, bottom=1290):
-    """Schrift und Position der dunklen Label-Pille unten rechts (wie in den Vorlagen)."""
-    size = 44
+def _crop_sprite(path, height):
+    sprite = Image.open(path).convert("RGBA")
+    box = sprite.getchannel("A").getbbox()
+    if box:
+        sprite = sprite.crop(box)
+    return sprite.resize((max(1, int(sprite.width * height / sprite.height)), height), Image.LANCZOS)
+
+
+def _paste_sprite(img, sprite, cx, bottom):
+    img.alpha_composite(sprite, (int(cx - sprite.width / 2), int(bottom - sprite.height)))
+
+
+def _chip(draw, x, y, label, bg, fg, size=34):
     font = load_font(size)
-    while draw.textbbox((0, 0), label, font=font)[2] > 430 and size > 28:
-        size -= 2
+    w = draw.textlength(label, font=font) + 56
+    draw.rounded_rectangle((x, y, x + w, y + size + 34), radius=60, fill=bg)
+    draw.text((x + 28, y + 14), label, font=font, fill=fg)
+    return w
+
+
+def _footer(draw, label):
+    """Dunkler Balken mit Wortmarke links und Label-Pille rechts."""
+    draw.rectangle((0, FOOTER_TOP, IMG_W, IMG_H), fill=DARK)
+    draw.text((70, FOOTER_TOP + 30), "knospi", font=load_font(56), fill=LIME)
+    if label:
+        size = 30
         font = load_font(size)
-    tb = draw.textbbox((0, 0), label, font=font)
-    pad, dot, gap = 38, 24, 14
-    width = pad + dot + gap + (tb[2] - tb[0]) + pad
-    return {"font": font, "tb": tb, "pad": pad, "dot": dot, "gap": gap,
-            "left": right - width, "right": right, "top": top, "bottom": bottom}
+        while draw.textlength(label, font=font) > 420 and size > 20:
+            size -= 2
+            font = load_font(size)
+        w = draw.textlength(label, font=font) + 60
+        draw.rounded_rectangle((IMG_W - 70 - w, FOOTER_TOP + 32, IMG_W - 70, FOOTER_TOP + 98), radius=40, fill=LIME)
+        tb = draw.textbbox((0, 0), label, font=font)
+        draw.text((IMG_W - 70 - w + 30, FOOTER_TOP + 65 - (tb[1] + tb[3]) / 2), label, font=font, fill=DARK)
 
 
-def _draw_pill(draw, label, right=1016, top=1203, bottom=1290):
-    g = _pill_geometry(draw, label, right, top, bottom)
-    left, tb = g["left"], g["tb"]
-    draw.rounded_rectangle((left, top, right, bottom), radius=(bottom - top) // 2, fill=INK)
-    cy = (top + bottom) // 2
-    draw.ellipse((left + g["pad"], cy - g["dot"] // 2, left + g["pad"] + g["dot"], cy + g["dot"] // 2), fill=PILL_DOT)
-    tx = left + g["pad"] + g["dot"] + g["gap"] - tb[0]
-    ty = cy - (tb[1] + tb[3]) / 2
-    draw.text((tx, ty), label, font=g["font"], fill=CREAM)
-    return left
+def _headline(draw, text, color, top=190, start=96, min_size=50, max_h=330):
+    """Große, linksbündige Überschrift. Gibt (untere Kante) zurück."""
+    font, lines, line_h = _fit_text(draw, text, (70, top, 1010, top + max_h), start_size=start,
+                                    min_size=min_size, line_gap=1.12)
+    y = top
+    for line in lines:
+        draw.text((70, y), line, font=font, fill=color)
+        y += line_h
+    return y
 
 
-def _draw_centered_lines(draw, lines, font, line_h, box):
+def _draw_bubble(draw, box, tail_x):
+    x0, y0, x1, y1 = box
+    draw.rounded_rectangle(box, radius=44, fill=CREAM, outline=DARK, width=4)
+    tx = max(x0 + 70, min(x1 - 70, tail_x))
+    draw.polygon([(tx - 26, y1 - 2), (tx + 26, y1 - 2), (tx, y1 + 36)], fill=CREAM)
+    draw.line([(tx - 26, y1), (tx, y1 + 36), (tx + 26, y1)], fill=DARK, width=4, joint="curve")
+    draw.line([(tx - 23, y1), (tx + 23, y1)], fill=CREAM, width=7)
+
+
+def _draw_centered_lines(draw, lines, font, line_h, box, fill=DARK):
     x0, y0, x1, y1 = box
     y = y0 + ((y1 - y0) - line_h * len(lines)) // 2
     cx = (x0 + x1) // 2
     for line in lines:
         bbox = draw.textbbox((0, 0), line, font=font)
-        draw.text((cx - (bbox[2] - bbox[0]) // 2, y), line, font=font, fill=INK)
+        draw.text((cx - (bbox[2] - bbox[0]) // 2, y), line, font=font, fill=fill)
         y += line_h
 
 
-def render_pool_post(entry, out_path):
-    """Knospi-Kachel (Ausdruck laut Eintrag) mit dem Bildtext in der Sprechblase.
-    Die baked-in Stimmungs-Pille ('Rundum wohl' o.ä.) wird durch das Format ersetzt
-    ('Knospi klärt das' ...), damit der Post keine Sensor-Aussage vortäuscht."""
-    img = Image.open(MOOD_TEMPLATE[entry["expression"]]).convert("RGB")
+def _knospi_scene(img, draw, mood, top, dark=False, circle_col=None):
+    """Kreis mit Knospi in der Mitte zwischen `top` und dem Fußbalken."""
+    avail = FOOTER_TOP - top - 40
+    d = max(300, min(720, avail))
+    cy = top + 20 + d // 2
+    cx = IMG_W // 2
+    col = circle_col or (DARK_CIRCLE if dark else LIME_DEEP)
+    draw.ellipse((cx - d // 2, cy - d // 2, cx + d // 2, cy + d // 2), fill=col)
+    sprite = _crop_sprite(char_path("knospi", MOOD_FACE.get(mood, "froh")), int(d * 0.66))
+    if sprite.width > d * 0.8:
+        sprite = sprite.resize((int(d * 0.8), int(sprite.height * d * 0.8 / sprite.width)), Image.LANCZOS)
+    _paste_sprite(img, sprite, cx, cy + sprite.height // 2 + int(d * 0.04))
+
+
+def render_story(reading, states, body_text):
+    """Sensor-Story: dunkler Hintergrund ('Mit Sensor'), Knospis Satz als Überschrift."""
+    mood = states["mood"]
+    img = Image.new("RGBA", (IMG_W, IMG_H), DARK)
     draw = ImageDraw.Draw(img)
-    font, lines, line_h = _fit_text(draw, entry["image_text"], BUBBLE_BOX)
-    _draw_centered_lines(draw, lines, font, line_h, BUBBLE_BOX)
-    draw.rectangle((620, 1165, img.width, img.height), fill=CREAM)
-    _draw_pill(draw, FORMAT_LABEL[entry["format"]])
-    img.save(out_path, "PNG")
+    _chip(draw, 70, 80, "Mit Sensor", LIME, DARK)
+    bottom = _headline(draw, body_text, OFF, start=84, min_size=44, max_h=360)
+    _knospi_scene(img, draw, mood, bottom + 10, dark=True)
+    draw = ImageDraw.Draw(img)
+    _footer(draw, MOOD_LABEL.get(mood, "Knospi"))
+    OUTPUT_DIR.mkdir(exist_ok=True)
+    out_path = OUTPUT_DIR / f"story_{mood}_{int(time.time() * 1000)}.png"
+    img.convert("RGB").save(out_path, "PNG")
     return out_path
 
 
-def _draw_bubble(draw, box, tail_x):
-    x0, y0, x1, y1 = box
-    draw.rounded_rectangle((x0, y0 + 10, x1, y1 + 10), radius=40, fill=(205, 222, 150))
-    draw.rounded_rectangle(box, radius=40, fill=CREAM, outline=INK, width=6)
-    tx = max(x0 + 70, min(x1 - 70, tail_x))
-    draw.polygon([(tx - 24, y1 - 3), (tx + 24, y1 - 3), (tx, y1 + 34)], fill=CREAM)
-    draw.line([(tx - 24, y1), (tx, y1 + 34), (tx + 24, y1)], fill=INK, width=6, joint="curve")
-    draw.line([(tx - 21, y1), (tx + 21, y1)], fill=CREAM, width=8)
+def render_steps(entry, out_path):
+    """Wissens-Post mit bis zu 3 nummerierten Karten (Feld 'steps' im Pool-Eintrag)."""
+    img = Image.new("RGBA", (IMG_W, IMG_H), OFF)
+    draw = ImageDraw.Draw(img)
+    _chip(draw, 70, 80, FORMAT_LABEL[entry["format"]], LIME, DARK)
+    bottom = _headline(draw, entry["image_text"], DARK, start=84, min_size=50, max_h=260)
+    steps = entry["steps"][:3]
+    room = FOOTER_TOP - 30 - (bottom + 40)
+    card_h = min(170, (room - 25 * (len(steps) - 1)) // len(steps))
+    y = bottom + 40
+    for i, step in enumerate(steps, 1):
+        draw.rounded_rectangle((70, y, IMG_W - 70, y + card_h), radius=40, fill=CREAM)
+        c = y + card_h // 2
+        draw.ellipse((105, c - 50, 205, c + 50), fill=LIME)
+        nf = load_font(48)
+        draw.text((155 - draw.textlength(str(i), font=nf) / 2, c - 36), str(i), font=nf, fill=DARK)
+        tf = load_font(44)
+        sf = load_font(31, bold=False)
+        while draw.textlength(step["text"], font=sf) > IMG_W - 70 - 260 - 30 and sf.size > 22:
+            sf = load_font(sf.size - 2, bold=False)
+        draw.text((240, c - 62), step["title"], font=tf, fill=DARK)
+        draw.text((240, c + 6), step["text"], font=sf, fill=GRAY_TEXT)
+        y += card_h + 25
+    mood = entry.get("expression", "happy")
+    _paste_sprite(img, _crop_sprite(char_path("knospi", MOOD_FACE.get(mood, "froh")), 150), IMG_W - 150, FOOTER_TOP - 10)
+    draw = ImageDraw.Draw(img)
+    _footer(draw, FORMAT_LABEL[entry["format"]])
+    img.convert("RGB").save(out_path, "PNG")
+    return out_path
+
+
+def render_pool_post(entry, out_path):
+    """Knospi-Kachel: Chip, große Überschrift (image_text), Knospi auf Kreis, Wortmarke unten."""
+    if entry.get("steps"):
+        return render_steps(entry, out_path)
+    lime = entry.get("pillar") != "wissen" and sum(map(ord, entry["id"])) % 2 == 0
+    img = Image.new("RGBA", (IMG_W, IMG_H), LIME if lime else OFF)
+    draw = ImageDraw.Draw(img)
+    _chip(draw, 70, 80, FORMAT_LABEL[entry["format"]], DARK if lime else LIME, LIME if lime else DARK)
+    bottom = _headline(draw, entry["image_text"], DARK, start=96, min_size=52, max_h=360)
+    _knospi_scene(img, draw, entry["expression"], bottom + 10, circle_col=LIME_DEEP if lime else LIME)
+    draw = ImageDraw.Draw(img)
+    _footer(draw, FORMAT_LABEL[entry["format"]])
+    img.convert("RGB").save(out_path, "PNG")
+    return out_path
 
 
 def render_scene(entry, out_path):
-    """Pflanzen-WG-Szene: feste Figuren-Assets unten, Sprechblasen oben (1080x1350)."""
+    """Pflanzen-WG-Szene: Lime, großer Kreis, Figuren in einer Reihe, Sprechblasen oben."""
     scene = entry["scene"]
-    W, H = 1080, 1350
-    glow = Image.new("RGB", (W, H), LIME)
-    gd = ImageDraw.Draw(glow)
-    gd.ellipse((-250, -300, 800, 420), fill=(238, 250, 190))
-    gd.ellipse((620, 480, 1350, 980), fill=(236, 249, 186))
-    img = glow.filter(ImageFilter.GaussianBlur(120))
+    img = Image.new("RGBA", (IMG_W, IMG_H), LIME)
     draw = ImageDraw.Draw(img)
+    _chip(draw, 70, 80, FORMAT_LABEL[entry["format"]], DARK, LIME)
+    draw.ellipse((-60, 640, IMG_W + 60, 1480), fill=LIME_DEEP)
 
-    # Figuren in einer Reihe, auf einer gemeinsamen Standlinie
     cast = scene["cast"]
     n = len(cast)
-    slot_w = (W - 80) / n
-    ground_y = 1115
+    slot_w = (IMG_W - 80) / n
+    ground_y = 1170
     sprites = []
     for member in cast:
         sprite = Image.open(char_path(member["char"], member["expression"])).convert("RGBA")
-        box = sprite.getchannel("A").getbbox()  # transparenten Rand abschneiden
+        box = sprite.getchannel("A").getbbox()
         sprites.append(sprite.crop(box) if box else sprite)
-    # Ein gemeinsamer Maßstab für alle Figuren, damit die Größenverhältnisse stimmen
-    # (Pepes flacher Topf bleibt kleiner als Monis Topf)
-    scale = min(min((slot_w - 24) / sp.width, 560 / sp.height) for sp in sprites)
+    scale = min(min((slot_w - 24) / sp.width, 470 / sp.height) for sp in sprites)
     centers = {}
-    for i, (member, char) in enumerate(zip(cast, sprites)):
-        char = char.resize((max(1, int(char.width * scale)), max(1, int(char.height * scale))), Image.LANCZOS)
+    for i, (member, sprite) in enumerate(zip(cast, sprites)):
+        sprite = sprite.resize((max(1, int(sprite.width * scale)), max(1, int(sprite.height * scale))), Image.LANCZOS)
         cx = int(40 + slot_w * (i + 0.5))
-        img.paste(char, (cx - char.width // 2, ground_y - char.height), char)
-        half = int(min(char.width / 2 + 24, slot_w / 2 - 6))
-        draw.line([(cx - half, ground_y + 10), (cx + half, ground_y + 10)], fill=INK, width=8)
+        img.alpha_composite(sprite, (cx - sprite.width // 2, ground_y - sprite.height))
         centers[member["char"]] = cx
 
-    # Sprechblasen von oben nach unten in Sprechreihenfolge
+    draw = ImageDraw.Draw(img)
     bubble_w = 760
-    y = 70
+    y = 200
     for line in scene["lines"]:
-        font, lines, line_h = _fit_text(draw, line["text"], (0, 0, bubble_w - 90, 150), start_size=46, min_size=28)
-        h = line_h * len(lines) + 56
+        font, lines, line_h = _fit_text(draw, line["text"], (0, 0, bubble_w - 90, 150), start_size=42, min_size=28)
+        h = line_h * len(lines) + 44
         cx = centers[line["char"]]
-        x0 = max(40, min(W - 40 - bubble_w, cx - bubble_w // 2))
+        x0 = max(40, min(IMG_W - 40 - bubble_w, cx - bubble_w // 2))
         box = (x0, y, x0 + bubble_w, y + h)
         _draw_bubble(draw, box, cx)
         _draw_centered_lines(draw, lines, font, line_h, box)
-        y += h + 46
-
-    # Fußleiste wie in den Kacheln: Titel links, Format-Label rechts
-    draw.rectangle((0, 1150, W, H), fill=CREAM)
-    draw.rectangle((0, 1150, W, 1156), fill=INK)
-    pill_left = _pill_geometry(draw, FORMAT_LABEL[entry["format"]])["left"]
-    size = 62
-    title = "Die Pflanzen-WG"
-    font = load_font(size)
-    while draw.textbbox((0, 0), title, font=font)[2] > pill_left - 66 - 30 and size > 30:
-        size -= 2
-        font = load_font(size)
-    draw.text((66, 1190), title, font=font, fill=INK)
-    names = " · ".join(m["char"].capitalize() for m in cast)
-    sub_font = load_font(32, bold=False)
-    while draw.textbbox((0, 0), names, font=sub_font)[2] > pill_left - 66 - 30 and sub_font.size > 20:
-        sub_font = load_font(sub_font.size - 2, bold=False)
-    draw.text((66, 1262), names, font=sub_font, fill=GRAY_TEXT)
-    _draw_pill(draw, FORMAT_LABEL[entry["format"]])
-    img.save(out_path, "PNG")
+        y += h + 40
+    _footer(draw, " · ".join(m["char"].capitalize() for m in cast) if False else "Pflanzen-WG")
+    img.convert("RGB").save(out_path, "PNG")
     return out_path
 
 
@@ -1198,6 +1266,18 @@ def validate_entry(entry):
     seasons = entry.get("seasons")
     if seasons is not None and (not isinstance(seasons, list) or not set(seasons) <= SEASONS):
         errors.append(f"seasons darf nur {sorted(SEASONS)} enthalten")
+    steps = entry.get("steps")
+    if steps is not None:
+        if entry.get("scene") is not None:
+            errors.append("steps gibt es nur bei Posts ohne scene")
+        if not isinstance(steps, list) or not 1 <= len(steps) <= 3:
+            errors.append("steps: 1 bis 3 Karten")
+        else:
+            for i, st in enumerate(steps, 1):
+                if not isinstance(st, dict) or not isinstance(st.get("title"), str) or not isinstance(st.get("text"), str):
+                    errors.append(f"steps[{i}] braucht title und text")
+                elif _words(st["title"]) > 4 or _words(st["text"]) > 8:
+                    errors.append(f"steps[{i}]: title höchstens 4, text höchstens 8 Wörter")
     if entry.get("scene") is None:
         text = entry.get("image_text")
         if not isinstance(text, str) or not text.strip():
@@ -1216,7 +1296,7 @@ def missing_assets(entry):
     if entry.get("scene"):
         needed = [char_path(m["char"], m["expression"]) for m in entry["scene"]["cast"]]
     else:
-        needed = [MOOD_TEMPLATE[entry["expression"]]]
+        needed = [char_path("knospi", MOOD_FACE[entry["expression"]])]
     return [p for p in needed if not p.exists()]
 
 
