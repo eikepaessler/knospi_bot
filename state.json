@@ -175,7 +175,15 @@
     }
   ],
   "pool": {
-    "history": [],
-    "since_cta": 0
+    "history": [
+      {
+        "id": "knospi-vorstellung-neu",
+        "pillar": "entertainment",
+        "format": "pflanzenmoment",
+        "ts": "2026-12-16T10:00:56.698438+01:00",
+        "cta": false
+      }
+    ],
+    "since_cta": 1
   }
 }
