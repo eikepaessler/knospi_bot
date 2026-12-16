@@ -1,7 +1,7 @@
 {
   "id": "20261216-knospi-vorstellung-neu",
   "entry_id": "knospi-vorstellung-neu",
-  "status": "approved",
+  "status": "published",
   "approved_at": "2026-12-16T10:00:56.698438+01:00",
   "created_at": "2026-12-16T10:00:56.698438+01:00",
   "format": "pflanzenmoment",
@@ -12,5 +12,5 @@
   "reason": "Mittwoch-Slot · Säule Entertainment (zuletzt 0%, Wunsch 35%) · Format Pflanzenmoment · in den letzten 120 Tagen nicht verwendet",
   "used_cta": false,
   "issue_number": null,
-  "published_at": null
+  "published_at": "2026-12-16T10:00:56.698438+01:00"
 }
