@@ -188,8 +188,15 @@
         "format": "pflanzenmoment",
         "ts": "2026-12-16T10:00:56.698438+01:00",
         "cta": false
+      },
+      {
+        "id": "wg-einzug-moni",
+        "pillar": "entertainment",
+        "format": "wg_comic",
+        "ts": "2026-12-17T10:01:06.082290+01:00",
+        "cta": false
       }
     ],
-    "since_cta": 1
+    "since_cta": 2
   }
 }
