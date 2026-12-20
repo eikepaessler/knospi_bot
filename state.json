@@ -213,8 +213,15 @@
         "format": "wg_comic",
         "ts": "2026-12-17T10:01:06.082290+01:00",
         "cta": false
+      },
+      {
+        "id": "wg-einzug-pepe",
+        "pillar": "entertainment",
+        "format": "wg_comic",
+        "ts": "2026-12-20T10:00:57.992263+01:00",
+        "cta": false
       }
     ],
-    "since_cta": 2
+    "since_cta": 3
   }
 }
