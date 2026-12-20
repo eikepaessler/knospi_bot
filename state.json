@@ -196,6 +196,12 @@
       "kind": "improve",
       "key": "temp",
       "state": "ok"
+    },
+    {
+      "ts": "2026-12-20T10:00:57.992263+01:00",
+      "kind": "pool",
+      "key": null,
+      "id": "20261220-wg-einzug-pepe"
     }
   ],
   "pool": {
