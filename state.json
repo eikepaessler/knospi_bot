@@ -232,8 +232,15 @@
         "format": "wg_comic",
         "ts": "2026-12-20T10:00:57.992263+01:00",
         "cta": false
+      },
+      {
+        "id": "wg-einzug-siggi",
+        "pillar": "entertainment",
+        "format": "wg_comic",
+        "ts": "2026-12-21T10:01:10.333190+01:00",
+        "cta": false
       }
     ],
-    "since_cta": 3
+    "since_cta": 4
   }
 }
