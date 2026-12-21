@@ -208,6 +208,12 @@
       "kind": "tip",
       "key": "soil",
       "state": "low"
+    },
+    {
+      "ts": "2026-12-21T10:01:10.333190+01:00",
+      "kind": "pool",
+      "key": null,
+      "id": "20261221-wg-einzug-siggi"
     }
   ],
   "pool": {
