@@ -232,6 +232,12 @@
       "kind": "daily",
       "key": "soil",
       "state": "high"
+    },
+    {
+      "ts": "2026-12-23T10:01:00.613276+01:00",
+      "kind": "pool",
+      "key": null,
+      "id": "20261223-wg-einzug-cleo"
     }
   ],
   "pool": {
