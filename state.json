@@ -244,6 +244,12 @@
       "kind": "daily",
       "key": "soil",
       "state": "high"
+    },
+    {
+      "ts": "2026-12-24T10:01:10.412402+01:00",
+      "kind": "pool",
+      "key": null,
+      "id": "20261224-wg-intro"
     }
   ],
   "pool": {

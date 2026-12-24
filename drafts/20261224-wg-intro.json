@@ -1,7 +1,7 @@
 {
   "id": "20261224-wg-intro",
   "entry_id": "wg-intro",
-  "status": "approved",
+  "status": "published",
   "approved_at": "2026-12-24T10:01:10.412402+01:00",
   "created_at": "2026-12-24T10:01:10.412402+01:00",
   "format": "wg_meeting",
@@ -12,5 +12,5 @@
   "reason": "Donnerstag-Slot · Säule Entertainment (zuletzt 100%, Wunsch 35%) · Format WG-Meeting · anderes Format als der Post davor · in den letzten 120 Tagen nicht verwendet · mit sanftem Aufruf (jeder dritte Post)",
   "used_cta": true,
   "issue_number": null,
-  "published_at": null
+  "published_at": "2026-12-24T10:01:10.412402+01:00"
 }
