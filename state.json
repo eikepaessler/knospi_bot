@@ -282,8 +282,15 @@
         "format": "wg_comic",
         "ts": "2026-12-23T10:01:00.613276+01:00",
         "cta": false
+      },
+      {
+        "id": "wg-intro",
+        "pillar": "entertainment",
+        "format": "wg_meeting",
+        "ts": "2026-12-24T10:01:10.412402+01:00",
+        "cta": true
       }
     ],
-    "since_cta": 5
+    "since_cta": 0
   }
 }
