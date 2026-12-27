@@ -313,8 +313,15 @@
         "format": "wg_meeting",
         "ts": "2026-12-24T10:01:10.412402+01:00",
         "cta": true
+      },
+      {
+        "id": "giessrunde",
+        "pillar": "community",
+        "format": "giessrunde",
+        "ts": "2026-12-27T10:00:58.626959+01:00",
+        "cta": false
       }
     ],
-    "since_cta": 0
+    "since_cta": 1
   }
 }
