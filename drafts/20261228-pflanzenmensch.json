@@ -1,7 +1,7 @@
 {
   "id": "20261228-pflanzenmensch",
   "entry_id": "pflanzenmensch",
-  "status": "approved",
+  "status": "published",
   "approved_at": "2026-12-28T10:01:04.190410+01:00",
   "created_at": "2026-12-28T10:01:04.190410+01:00",
   "format": "community",
@@ -12,5 +12,5 @@
   "reason": "Montag-Slot · Säule Community (zuletzt 14%, Wunsch 20%) · Format Community · anderes Format als der Post davor · in den letzten 120 Tagen nicht verwendet",
   "used_cta": false,
   "issue_number": null,
-  "published_at": null
+  "published_at": "2026-12-28T10:01:04.190410+01:00"
 }

@@ -280,6 +280,12 @@
       "kind": "daily",
       "key": "soil",
       "state": "high"
+    },
+    {
+      "ts": "2026-12-28T10:01:04.190410+01:00",
+      "kind": "pool",
+      "key": null,
+      "id": "20261228-pflanzenmensch"
     }
   ],
   "pool": {
