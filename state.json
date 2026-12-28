@@ -332,8 +332,15 @@
         "format": "giessrunde",
         "ts": "2026-12-27T10:00:58.626959+01:00",
         "cta": false
+      },
+      {
+        "id": "pflanzenmensch",
+        "pillar": "community",
+        "format": "community",
+        "ts": "2026-12-28T10:01:04.190410+01:00",
+        "cta": false
       }
     ],
-    "since_cta": 1
+    "since_cta": 2
   }
 }
