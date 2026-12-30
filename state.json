@@ -357,8 +357,15 @@
         "format": "community",
         "ts": "2026-12-28T10:01:04.190410+01:00",
         "cta": false
+      },
+      {
+        "id": "klaert-licht",
+        "pillar": "wissen",
+        "format": "knospi_klaert_das",
+        "ts": "2026-12-30T10:01:03.743949+01:00",
+        "cta": false
       }
     ],
-    "since_cta": 2
+    "since_cta": 3
   }
 }
