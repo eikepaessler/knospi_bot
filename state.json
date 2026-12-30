@@ -298,6 +298,12 @@
       "kind": "daily",
       "key": "soil",
       "state": "high"
+    },
+    {
+      "ts": "2026-12-30T10:01:03.743949+01:00",
+      "kind": "pool",
+      "key": null,
+      "id": "20261230-klaert-licht"
     }
   ],
   "pool": {
