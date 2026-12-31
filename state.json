@@ -310,6 +310,12 @@
       "kind": "improve",
       "key": "soil",
       "state": "ok"
+    },
+    {
+      "ts": "2026-12-31T10:01:09.141746+01:00",
+      "kind": "pool",
+      "key": null,
+      "id": "20261231-regentag"
     }
   ],
   "pool": {

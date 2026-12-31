@@ -1,7 +1,7 @@
 {
   "id": "20261231-regentag",
   "entry_id": "regentag",
-  "status": "approved",
+  "status": "published",
   "approved_at": "2026-12-31T10:01:09.141746+01:00",
   "created_at": "2026-12-31T10:01:09.141746+01:00",
   "format": "pflanzenmoment",
@@ -12,5 +12,5 @@
   "reason": "Donnerstag-Slot · Säule Entertainment (zuletzt 67%, Wunsch 35%) · Format Pflanzenmoment · passt zur Jahreszeit · anderes Format als der Post davor · in den letzten 120 Tagen nicht verwendet",
   "used_cta": false,
   "issue_number": null,
-  "published_at": null
+  "published_at": "2026-12-31T10:01:09.141746+01:00"
 }
