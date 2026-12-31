@@ -376,8 +376,15 @@
         "format": "knospi_klaert_das",
         "ts": "2026-12-30T10:01:03.743949+01:00",
         "cta": false
+      },
+      {
+        "id": "regentag",
+        "pillar": "entertainment",
+        "format": "pflanzenmoment",
+        "ts": "2026-12-31T10:01:09.141746+01:00",
+        "cta": false
       }
     ],
-    "since_cta": 3
+    "since_cta": 4
   }
 }
